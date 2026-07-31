@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f6f3" />
+    <script>
+      (() => {
+        const stored = window.localStorage.getItem("startpage-theme");
+        const theme =
+          stored === "dark" || stored === "light"
+            ? stored
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        document.documentElement.dataset.theme = theme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute("content", theme === "dark" ? "#101411" : "#f6f6f3");
+      })();
+    </script>
+    <title>Start</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="vendor/oat.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+    <main class="shell">
+      <header class="masthead">
+        <h1 class="clock">
+          <span id="time">--:--</span><span class="clock__meridiem" id="meridiem"></span>
+        </h1>
+        <p class="context">
+          <span id="date"></span><span id="weather" hidden>
+            <span class="context__sep">·</span><span id="weather-text"></span></span>
+        </p>
+      </header>
+
+      <form class="search" id="search" role="search" autocomplete="off">
+        <input
+          class="search__input"
+          id="q"
+          type="text"
+          name="q"
+          placeholder="Search"
+          autofocus
+          spellcheck="false"
+          autocapitalize="off"
+          aria-label="Search"
+        />
+        <span class="search__hint" id="bang-hint" aria-hidden="true"></span>
+      </form>
+
+      <nav class="groups" id="groups" aria-label="Links"></nav>
+
+      <footer class="foot">
+        <span class="foot__note" id="foot-note"></span>
+        <a class="foot__configure" href="config.html">configure</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle theme">
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+            <circle cx="7.5" cy="7.5" r="3.25" stroke="currentColor" stroke-width="1.1" />
+            <path d="M7.5 0.75v1.5M7.5 12.75v1.5M0.75 7.5h1.5M12.75 7.5h1.5M2.73 2.73l1.06 1.06M11.21 11.21l1.06 1.06M12.27 2.73l-1.06 1.06M3.79 11.21l-1.06 1.06" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
+          </svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+            <path d="M12.75 9.4A5.75 5.75 0 0 1 5.6 2.25a5.75 5.75 0 1 0 7.15 7.15Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </footer>
+    </main>
+
+    <script src="vendor/paper-shaders.js"></script>
+    <script src="assets/icons.js"></script>
+    <script src="js/config.example.js"></script>
+    <!-- Optional personal override — gitignored; a fresh clone works without it. -->
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

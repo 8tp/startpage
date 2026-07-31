@@ -1,0 +1,487 @@
+:root {
+  --paper-rgb: 246 246 243;
+  --ink-rgb: 23 24 22;
+  --paper: rgb(var(--paper-rgb));
+  --ink: rgb(var(--ink-rgb));
+  --ink-muted: rgb(var(--ink-rgb) / 59%);
+  --ink-soft: rgb(var(--ink-rgb) / 38%);
+  --ink-faint: rgb(var(--ink-rgb) / 12%);
+  --control-surface: #ffffff;
+  --control-shadow:
+    0 0 0 1px rgb(0 0 0 / 6%),
+    0 1px 2px rgb(0 0 0 / 7%),
+    0 6px 18px rgb(0 0 0 / 8%);
+  --control-shadow-focus:
+    0 0 0 1px rgb(0 0 0 / 14%),
+    0 1px 2px rgb(0 0 0 / 7%),
+    0 10px 26px rgb(0 0 0 / 10%);
+  --backdrop-opacity: 0.5;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+
+  /* Bridge into Oat (vendor/oat.min.css): its primitives — buttons, cards,
+     dialogs, tables, forms — pick up the paper/ink identity through these.
+     Our tokens are already theme-aware, so both modes flow through. */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--control-surface);
+  --card-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: rgb(var(--ink-rgb) / 7%);
+  --secondary-foreground: var(--ink);
+  --muted: rgb(var(--ink-rgb) / 7%);
+  --muted-foreground: var(--ink-muted);
+  --faint: rgb(var(--ink-rgb) / 4%);
+  --faint-foreground: var(--ink-soft);
+  --accent: rgb(var(--ink-rgb) / 7%);
+  --border: var(--ink-faint);
+  --input: var(--ink-faint);
+  --ring: rgb(var(--ink-rgb) / 40%);
+  --radius-medium: 0.55rem;
+  --radius-large: 0.8rem;
+  --shadow-small: 0 1px 2px rgb(0 0 0 / 7%);
+  --shadow-medium: var(--control-shadow);
+}
+
+[data-theme="dark"] {
+  --paper-rgb: 16 20 17;
+  --ink-rgb: 232 234 229;
+  --control-surface: #191e1a;
+  --control-shadow:
+    0 0 0 1px rgb(255 255 255 / 9%),
+    0 1px 2px rgb(0 0 0 / 30%),
+    0 6px 18px rgb(0 0 0 / 35%);
+  --control-shadow-focus:
+    0 0 0 1px rgb(255 255 255 / 18%),
+    0 1px 2px rgb(0 0 0 / 30%),
+    0 10px 26px rgb(0 0 0 / 40%);
+  --backdrop-opacity: 0.4;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+}
+
+body {
+  min-height: 100svh;
+  margin: 0;
+  overflow-x: clip;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizelegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgb(var(--ink-rgb) / 15%);
+}
+
+/* ---- Shader backdrop ---- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--backdrop-opacity);
+  transition: opacity 0.36s var(--ease-out);
+  --quiet-mask: linear-gradient(
+    to right,
+    black 0%,
+    black 8%,
+    rgb(0 0 0 / 78%) 18%,
+    rgb(0 0 0 / 38%) 36%,
+    rgb(0 0 0 / 26%) 50%,
+    rgb(0 0 0 / 38%) 64%,
+    rgb(0 0 0 / 78%) 82%,
+    black 92%,
+    black 100%
+  );
+  -webkit-mask-image: var(--quiet-mask);
+  mask-image: var(--quiet-mask);
+}
+
+.backdrop canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.backdrop--fallback {
+  background-image: radial-gradient(
+    circle,
+    rgb(var(--ink-rgb) / 44%) 0 0.75px,
+    transparent 1px
+  );
+  background-size: 6px 6px;
+  background-position: 50%;
+  opacity: 0.3;
+}
+
+/* ---- Shell ---- */
+
+.shell {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 46rem);
+  margin: 0 auto;
+  padding-block: clamp(2.75rem, 9vh, 8rem) calc(1.5rem + env(safe-area-inset-bottom));
+  padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+}
+
+/* ---- Masthead ---- */
+
+.clock {
+  margin: 0;
+  font-size: clamp(2.75rem, 6vw, 3.5rem);
+  font-weight: 300;
+  letter-spacing: -0.022em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock__meridiem {
+  margin-left: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+
+.context {
+  margin: 0.65rem 0 0;
+  font-size: 1rem;
+  letter-spacing: -0.012em;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.context__sep {
+  margin-inline: 0.45rem;
+  color: var(--ink-soft);
+}
+
+#weather {
+  opacity: 1;
+  transition: opacity 0.6s var(--ease-out);
+}
+
+@starting-style {
+  #weather {
+    opacity: 0;
+  }
+}
+
+/* ---- Search ---- */
+
+.search {
+  position: relative;
+  margin-top: 2.75rem;
+}
+
+.search__input {
+  width: 100%;
+  padding: 0.95rem 1.1rem;
+  padding-right: 8.5rem;
+  border: none;
+  border-radius: var(--radius-large);
+  background: var(--control-surface);
+  box-shadow: var(--control-shadow);
+  color: var(--ink);
+  caret-color: var(--ink);
+  font-family: inherit;
+  font-size: 1.0625rem;
+  letter-spacing: -0.012em;
+  line-height: 1.4;
+  transition: box-shadow 0.16s var(--ease-out);
+}
+
+.search__input::placeholder {
+  color: var(--ink-soft);
+}
+
+.search__input:focus {
+  outline: none;
+  box-shadow: var(--control-shadow-focus);
+}
+
+.search__hint {
+  position: absolute;
+  top: 50%;
+  right: 1.05rem;
+  transform: translateY(-50%) translateX(5px);
+  opacity: 0;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  transition: opacity 0.18s var(--ease-out), transform 0.22s var(--ease-out);
+}
+
+.search__hint.is-visible {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+
+/* ---- Link groups ---- */
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 2.25rem 2.25rem;
+  margin-top: 2.75rem;
+}
+
+.group__title {
+  margin: 0 0 0.4rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--ink-faint);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  line-height: 1.35;
+}
+
+.group__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group__list li {
+  margin: 0;
+}
+
+.group__list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.24rem 0;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.icon-stack {
+  position: relative;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  flex: none;
+}
+
+.link-icon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.75;
+  transition: opacity var(--transition-fast);
+}
+
+.group__list a:hover .link-icon,
+.group__list a:focus-visible .link-icon {
+  opacity: 1;
+}
+
+/* MingCute/Remix glyphs carry internal padding; nudge them to optical parity
+   with the edge-to-edge simple-icons set. */
+.link-icon[data-icon="grok"],
+.link-icon[data-icon="openai"],
+.link-icon[data-icon="amazon"] {
+  transform: scale(1.12);
+}
+
+/* Full-color logo: hidden at rest, crossfades in over the mono glyph. */
+.link-logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity var(--transition-fast), filter var(--transition-fast);
+}
+
+.group__list a:hover .icon-stack[data-has-logo] .link-icon,
+.group__list a:focus-visible .icon-stack[data-has-logo] .link-icon {
+  opacity: 0;
+}
+
+.group__list a:hover .link-logo,
+.group__list a:focus-visible .link-logo {
+  opacity: 1;
+}
+
+/* No mono glyph available: show the logo grayscaled at rest instead. */
+.link-logo--solo {
+  opacity: 0.75;
+  filter: grayscale(1) contrast(0.85);
+}
+
+[data-theme="dark"] .link-logo--solo {
+  filter: grayscale(1) contrast(0.85) invert(0.82);
+}
+
+.group__list a:hover .link-logo--solo,
+.group__list a:focus-visible .link-logo--solo {
+  filter: none;
+}
+
+.group__list a:hover,
+.group__list a:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ink-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.group__list a:focus-visible {
+  outline: none;
+}
+
+/* ---- Footer ---- */
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2rem;
+}
+
+.foot__note {
+  font-family: var(--font-mono);
+  font-size: 0.71875rem;
+  color: var(--ink-soft);
+}
+
+.foot__configure {
+  margin-left: auto;
+  margin-right: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.71875rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.foot__configure:hover,
+.foot__configure:focus-visible {
+  outline: none;
+  color: var(--ink);
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-medium);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--transition-fast), background-color var(--transition-fast),
+    box-shadow var(--transition-fast), transform 0.15s var(--ease-out);
+}
+
+.theme-toggle:active {
+  transform: scale(0.88);
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  outline: none;
+  color: var(--ink);
+  background: var(--control-surface);
+  box-shadow: var(--control-shadow);
+}
+
+.theme-toggle__icon--moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle__icon--sun {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle__icon--moon {
+  display: block;
+}
+
+/* ---- Entrance ---- */
+
+.enter {
+  animation: enter-rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--enter-i, 0) * 60ms);
+}
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- Responsive & motion ---- */
+
+@media (width <= 700px) {
+  .backdrop {
+    --quiet-mask: linear-gradient(
+      to right,
+      rgb(0 0 0 / 64%) 0%,
+      rgb(0 0 0 / 34%) 20%,
+      rgb(0 0 0 / 24%) 50%,
+      rgb(0 0 0 / 34%) 80%,
+      rgb(0 0 0 / 64%) 100%
+    );
+  }
+
+  .search__input {
+    padding-right: 1.1rem;
+  }
+
+  .search__hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .search__input,
+  .search__hint,
+  .theme-toggle,
+  #weather,
+  .link-icon,
+  .link-logo,
+  .group__list a {
+    transition-duration: 0.01ms !important;
+  }
+
+  .enter {
+    animation: none;
+  }
+}

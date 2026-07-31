@@ -1,0 +1,5 @@
+# Personal configuration — export from config.html or copy config.example.js.
+js/config.js
+
+.DS_Store
+docs/

@@ -1,0 +1,426 @@
+/* Configurator — editorial, seamless. Underline fields instead of boxes,
+   tabbed sections, controls that appear on hover. Tokens come from style.css
+   (and through it, Oat's scale). */
+
+.shell--config {
+  width: min(100%, 40rem);
+  padding-bottom: 7rem;
+}
+
+/* ---- Head ---- */
+
+.config-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.config-title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.config-back {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.config-back:hover {
+  color: var(--ink);
+}
+
+/* ---- Tabs ---- */
+
+/* Neutralize Oat's tablist pill — this tab bar is a hairline, not a segment
+   control. */
+.config-tabs,
+.config-tabs[role="tablist"] {
+  position: relative;
+  display: flex;
+  gap: 1.4rem;
+  margin-top: 2rem;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--ink-faint);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.config-tabs button,
+.config-tabs button[role="tab"] {
+  padding: 0 0 0.6rem;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: -0.008em;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.config-tabs button[aria-selected="true"] {
+  background: none;
+  box-shadow: none;
+}
+
+.config-tabs button:hover,
+.config-tabs button[aria-selected="true"] {
+  color: var(--ink);
+}
+
+.config-tabs__marker {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 1.5px;
+  width: 2rem;
+  background: var(--ink);
+  transition: transform 0.32s var(--ease-out), width 0.32s var(--ease-out);
+}
+
+/* ---- Panels ---- */
+
+.config-panel {
+  margin-top: 2rem;
+}
+
+.config-panel--in {
+  animation: panel-in 0.32s var(--ease-out) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.config-hint {
+  margin: 0 0 1.5rem;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  letter-spacing: -0.008em;
+}
+
+.config-hint code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+/* ---- Underline fields ---- */
+
+.shell--config input[type="text"],
+.shell--config input[type="number"],
+.shell--config select {
+  width: 100%;
+  padding: 0.35rem 0;
+  border: none;
+  border-bottom: 1px solid var(--ink-faint);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  transition: border-color var(--transition-fast);
+}
+
+.shell--config input:focus,
+.shell--config select:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+  box-shadow: none;
+}
+
+.shell--config input::placeholder {
+  color: var(--ink-soft);
+}
+
+.cfg-fields {
+  display: grid;
+  gap: 1.4rem;
+  max-width: 26rem;
+}
+
+.cfg-fields label {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+}
+
+.cfg-label-hint {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+.cfg-fields__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 5rem;
+  gap: 1.25rem;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.cfg-fields__row[data-off] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.cfg-switch {
+  display: flex !important;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink) !important;
+  font-size: 0.9375rem !important;
+  letter-spacing: -0.01em !important;
+}
+
+.cfg-switch input {
+  accent-color: var(--ink);
+}
+
+/* ---- Groups ---- */
+
+.cfg-group {
+  padding: 1.4rem 0 0.6rem;
+}
+
+.cfg-group + .cfg-group {
+  border-top: 1px solid var(--ink-faint);
+}
+
+.cfg-group__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cfg-group__head input {
+  border-bottom-color: transparent !important;
+  font-weight: 600 !important;
+  font-size: 0.9375rem !important;
+}
+
+.cfg-group__head input:focus {
+  border-bottom-color: var(--ink) !important;
+}
+
+.cfg-row {
+  display: grid;
+  grid-template-columns: 1.4rem 6.5rem 1fr 6rem 1.5rem;
+  gap: 0.75rem;
+  align-items: center;
+  padding-block: 0.15rem;
+}
+
+.cfg-row-enter {
+  animation: panel-in 0.3s var(--ease-out) both;
+}
+
+.cfg-icon-preview {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--ink-muted);
+}
+
+.cfg-icon-preview svg,
+.cfg-icon-preview img {
+  width: 0.875rem;
+  height: 0.875rem;
+  object-fit: contain;
+}
+
+.cfg-icon-key,
+.cfg-bang-key {
+  font-family: var(--font-mono) !important;
+  font-size: 0.75rem !important;
+  color: var(--ink-muted) !important;
+}
+
+.cfg-icon-key:focus,
+.cfg-bang-key:focus {
+  color: var(--ink) !important;
+}
+
+/* Remove buttons materialize on row hover. */
+.cfg-remove {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-medium);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--transition-fast), color var(--transition-fast);
+}
+
+.cfg-row:hover .cfg-remove,
+.cfg-group__head:hover .cfg-remove,
+.cfg-remove:focus-visible {
+  opacity: 1;
+}
+
+.cfg-remove:hover {
+  color: var(--ink);
+}
+
+.cfg-quiet-add {
+  margin-top: 0.6rem;
+  padding: 0.2rem 0;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.cfg-quiet-add:hover {
+  color: var(--ink);
+}
+
+/* ---- Bangs ---- */
+
+.cfg-bang-head,
+.cfg-row--bang {
+  display: grid;
+  grid-template-columns: 3.5rem 6rem 1fr 1fr 1.5rem;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.cfg-bang-head {
+  margin-bottom: 0.4rem;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.6563rem;
+  letter-spacing: 0.02em;
+}
+
+.cfg-row--bang {
+  padding-block: 0.15rem;
+}
+
+/* ---- Dock ---- */
+
+.config-dock {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 40rem);
+  margin-inline: auto;
+  padding: 1rem 1.25rem calc(1.1rem + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgb(var(--paper-rgb) / 96%) 55%, rgb(var(--paper-rgb) / 0%));
+}
+
+.config-primary {
+  padding: 0.55rem 1.1rem;
+  border: none;
+  border-radius: var(--radius-medium);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-out), opacity var(--transition-fast);
+}
+
+.config-primary:hover {
+  opacity: 0.85;
+}
+
+.config-primary:active {
+  transform: scale(0.97);
+}
+
+.config-primary:disabled {
+  opacity: 0.7;
+}
+
+.config-quiet {
+  padding: 0.2rem 0;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.config-quiet:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+/* ---- Responsive & motion ---- */
+
+@media (width <= 640px) {
+  .cfg-row {
+    grid-template-columns: 1.4rem 1fr 1.5rem;
+  }
+
+  .cfg-row input:nth-of-type(2) {
+    grid-column: 2;
+  }
+
+  .cfg-row .cfg-icon-key {
+    grid-column: 2;
+  }
+
+  .cfg-bang-head {
+    display: none;
+  }
+
+  .cfg-row--bang {
+    grid-template-columns: 3.5rem 1fr 1.5rem;
+  }
+
+  .cfg-row--bang input:nth-of-type(3),
+  .cfg-row--bang input:nth-of-type(4) {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .config-tabs__marker,
+  .cfg-fields__row,
+  .config-panel--in,
+  .cfg-row-enter {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

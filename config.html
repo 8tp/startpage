@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f6f3" />
+    <script>
+      (() => {
+        const stored = window.localStorage.getItem("startpage-theme");
+        const theme =
+          stored === "dark" || stored === "light"
+            ? stored
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        document.documentElement.dataset.theme = theme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute("content", theme === "dark" ? "#101411" : "#f6f6f3");
+      })();
+    </script>
+    <title>Configure · Start</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="vendor/oat.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/configurator.css" />
+  </head>
+  <body>
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+    <main class="shell shell--config">
+      <header class="config-head">
+        <h1 class="config-title">Configure</h1>
+        <a class="config-back" href="index.html">← start</a>
+      </header>
+
+      <nav class="config-tabs" role="tablist" aria-label="Configuration sections">
+        <button role="tab" data-tab="links" aria-selected="true">Links</button>
+        <button role="tab" data-tab="bangs" aria-selected="false">Bangs</button>
+        <button role="tab" data-tab="search" aria-selected="false">Search</button>
+        <button role="tab" data-tab="widgets" aria-selected="false">Widgets</button>
+        <span class="config-tabs__marker" aria-hidden="true"></span>
+      </nav>
+
+      <section class="config-panel" data-panel="links" role="tabpanel">
+        <div id="cfg-groups"></div>
+        <button type="button" class="cfg-quiet-add" id="cfg-add-group">+ group</button>
+      </section>
+
+      <section class="config-panel" data-panel="bangs" role="tabpanel" hidden>
+        <p class="config-hint">
+          <code>!bang query</code> jumps to a site's own search. Leave the
+          search URL empty for homepage-only bangs.
+        </p>
+        <div class="cfg-bang-head" aria-hidden="true">
+          <span>bang</span><span>site</span><span>search url — {q}</span><span>homepage</span><span></span>
+        </div>
+        <div id="cfg-bangs"></div>
+        <button type="button" class="cfg-quiet-add" id="cfg-add-bang">+ bang</button>
+      </section>
+
+      <section class="config-panel" data-panel="search" role="tabpanel" hidden>
+        <div class="cfg-fields">
+          <label>Engine
+            <input type="text" id="cfg-search-name" spellcheck="false" />
+          </label>
+          <label>Search URL <span class="cfg-label-hint">{q} is the query</span>
+            <input type="text" id="cfg-search-url" spellcheck="false" />
+          </label>
+          <label>Placeholder
+            <input type="text" id="cfg-search-placeholder" spellcheck="false" />
+          </label>
+        </div>
+      </section>
+
+      <section class="config-panel" data-panel="widgets" role="tabpanel" hidden>
+        <div class="cfg-fields">
+          <label class="cfg-switch">
+            <input type="checkbox" id="cfg-hour12" />
+            <span>12-hour clock</span>
+          </label>
+          <label class="cfg-switch">
+            <input type="checkbox" id="cfg-weather-on" />
+            <span>Weather</span>
+          </label>
+          <div class="cfg-fields__row" id="cfg-weather-fields">
+            <label>Latitude
+              <input type="number" step="0.0001" id="cfg-lat" />
+            </label>
+            <label>Longitude
+              <input type="number" step="0.0001" id="cfg-lon" />
+            </label>
+            <label>Unit
+              <select id="cfg-unit">
+                <option value="fahrenheit">°F</option>
+                <option value="celsius">°C</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="config-dock" id="config-dock">
+      <button type="button" class="config-primary" id="cfg-download">Export config.js</button>
+      <button type="button" class="config-quiet" id="cfg-copy">copy</button>
+      <button type="button" class="config-quiet" id="cfg-reset">reset</button>
+    </footer>
+
+    <script src="vendor/paper-shaders.js"></script>
+    <script src="assets/icons.js"></script>
+    <script src="js/config.example.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/configurator.js"></script>
+  </body>
+</html>

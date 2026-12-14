@@ -101,9 +101,11 @@
     </main>
 
     <footer class="config-dock" id="config-dock">
-      <button type="button" class="config-primary" id="cfg-download">Export config.js</button>
+      <button type="button" class="config-primary" id="cfg-save" title="Пишет в /Users/maxim/git/startpage/js/config.js: файл выбирается один раз, дальше без диалога">Сохранить</button>
+      <button type="button" class="config-quiet" id="cfg-download" title="Скачать config.js в Загрузки — страница читает файл из js/config.js">export</button>
       <button type="button" class="config-quiet" id="cfg-copy">copy</button>
       <button type="button" class="config-quiet" id="cfg-reset">reset</button>
+      <span class="config-dock__hint">страница читает <code>/Users/maxim/git/startpage/js/config.js</code></span>
     </footer>
 
     <script src="vendor/paper-shaders.js"></script>

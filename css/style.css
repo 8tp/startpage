@@ -315,7 +315,13 @@ body {
   height: 100%;
   object-fit: contain;
   opacity: 0;
+  /* Логотипы держим в градациях серого: страница «бумажная», цвет выбивается. */
+  filter: grayscale(1) contrast(0.9);
   transition: opacity var(--transition-fast), filter var(--transition-fast);
+}
+
+[data-theme="dark"] .link-logo {
+  filter: grayscale(1) contrast(0.9) invert(0.82);
 }
 
 .group__list a:hover .icon-stack[data-has-logo] .link-icon,
@@ -340,7 +346,7 @@ body {
 
 .group__list a:hover .link-logo--solo,
 .group__list a:focus-visible .link-logo--solo {
-  filter: none;
+  opacity: 1;
 }
 
 .group__list a:hover,
@@ -388,6 +394,7 @@ body {
 }
 
 .theme-toggle {
+  position: relative;
   display: grid;
   place-items: center;
   width: 2rem;
@@ -417,6 +424,19 @@ body {
 
 .theme-toggle__icon--moon {
   display: none;
+}
+
+/* Тема следует за системной: точка в углу кнопки. */
+[data-theme-mode="auto"] .theme-toggle::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
 }
 
 [data-theme="dark"] .theme-toggle__icon--sun {

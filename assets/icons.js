@@ -65,4 +65,4 @@ window.STARTPAGE_ICONS = {
 };
 
 // Keys with a full-color logo in assets/logos/<key>.svg (shown on hover).
-window.STARTPAGE_COLOR_LOGOS = ["amazon", "beszel", "claude", "cloudflare", "ebay", "forgejo", "gmail", "googlecalendar", "googledrive", "googlemaps", "googlephotos", "jellyfin", "karakeep", "newegg", "perplexity", "reddit", "spotify", "steam", "tailscale", "twitch", "uptimekuma", "ycombinator", "youtube"];
+window.STARTPAGE_COLOR_LOGOS = ["amazon", "beszel", "chat", "checker", "claude", "cloudflare", "cognitum", "confluence", "crm", "ebay", "forgejo", "gitlab", "gmail", "googlecalendar", "googledrive", "googlemaps", "googlephotos", "jellyfin", "karakeep", "kb", "newegg", "normativ", "perplexity", "reddit", "reports", "sborka", "spotify", "start", "steam", "tailscale", "twitch", "uptime", "uptimekuma", "ycombinator", "youtube", "zima"];

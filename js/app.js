@@ -197,7 +197,7 @@
     groupsEl.appendChild(section);
   }
 
-  $("foot-note").textContent = "!bang anywhere in a query · enter to search";
+  $("foot-note").textContent = "!bang в любом запросе · enter — искать";
 
   /* ---- Staggered entrance ---- */
 
@@ -263,8 +263,28 @@
 
   /* ---- Theme ---- */
 
-  function applyTheme(theme) {
+  // Три состояния: auto (следуем за системой), light, dark. Клик по кнопке
+  // перебирает их по кругу, поэтому «как в системе» всегда можно вернуть.
+  const THEME_MODES = ["auto", "light", "dark"];
+  const THEME_LABELS = {
+    auto: "Тема: как в системе (клик — светлая)",
+    light: "Тема: светлая (клик — тёмная)",
+    dark: "Тема: тёмная (клик — как в системе)",
+  };
+  const systemTheme = () =>
+    window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const themeMode = () => {
+    const mode = document.documentElement.dataset.themeMode;
+    return THEME_MODES.includes(mode) ? mode : "auto";
+  };
+
+  function applyTheme(mode) {
+    const theme = mode === "auto" ? systemTheme() : mode;
     document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.themeMode = mode;
+    const toggle = $("theme-toggle");
+    toggle.title = THEME_LABELS[mode];
+    toggle.setAttribute("aria-label", THEME_LABELS[mode]);
     document
       .querySelector('meta[name="theme-color"]')
       .setAttribute("content", theme === "dark" ? "#101411" : "#f6f6f3");
@@ -275,18 +295,20 @@
     }
   }
 
+  applyTheme(themeMode());
+
   $("theme-toggle").addEventListener("click", () => {
     const next =
-      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      THEME_MODES[(THEME_MODES.indexOf(themeMode()) + 1) % THEME_MODES.length];
     localStorage.setItem("startpage-theme", next);
     applyTheme(next);
   });
 
-  // Follow live system changes unless the user has chosen explicitly.
+  // Живая смена системной темы — только пока выбрано «как в системе».
   window
     .matchMedia("(prefers-color-scheme: dark)")
-    .addEventListener("change", (e) => {
-      if (localStorage.getItem("startpage-theme")) return;
-      applyTheme(e.matches ? "dark" : "light");
+    .addEventListener("change", () => {
+      if (themeMode() !== "auto") return;
+      applyTheme("auto");
     });
 })();

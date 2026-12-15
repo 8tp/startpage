@@ -3,6 +3,8 @@
 
   const CONFIG = window.STARTPAGE_CONFIG;
   const $ = (id) => document.getElementById(id);
+  const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const minus = (value) => String(value).replace("-", "−");
 
   /* ---- Clock & date ---- */
 
@@ -16,11 +18,13 @@
     }
     $("time").textContent = `${hours}:${String(now.getMinutes()).padStart(2, "0")}`;
     $("meridiem").textContent = meridiem;
-    $("date").textContent = now.toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-    });
+    $("date").textContent = capitalize(
+      now.toLocaleDateString("ru-RU", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      })
+    );
   }
 
   renderClock();
@@ -29,22 +33,29 @@
   /* ---- Weather (Open-Meteo, no API key) ---- */
 
   const WEATHER_CODES = {
-    0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Overcast",
-    45: "Fog", 48: "Rime fog",
-    51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
-    56: "Freezing drizzle", 57: "Freezing drizzle",
-    61: "Light rain", 63: "Rain", 65: "Heavy rain",
-    66: "Freezing rain", 67: "Freezing rain",
-    71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains",
-    80: "Light showers", 81: "Showers", 82: "Heavy showers",
-    85: "Snow showers", 86: "Snow showers",
-    95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm",
+    0: "ясно", 1: "почти ясно", 2: "переменная облачность", 3: "облачно",
+    45: "туман", 48: "изморозь",
+    51: "слабая морось", 53: "морось", 55: "сильная морось",
+    56: "ледяная морось", 57: "ледяная морось",
+    61: "небольшой дождь", 63: "дождь", 65: "сильный дождь",
+    66: "ледяной дождь", 67: "ледяной дождь",
+    71: "небольшой снег", 73: "снег", 75: "сильный снег", 77: "снежная крупа",
+    80: "небольшой ливень", 81: "ливень", 82: "сильный ливень",
+    85: "снежный ливень", 86: "снежный ливень",
+    95: "гроза", 96: "гроза с градом", 99: "гроза с градом",
   };
 
   function renderWeather(current) {
     const condition = WEATHER_CODES[current.weather_code] || "";
-    $("weather-text").textContent =
-      `${Math.round(current.temperature_2m)}°${condition ? " " + condition : ""}`;
+    const cfg = CONFIG.weather || {};
+    const place = cfg.name ? cfg.name + " " : "";
+    const unit = cfg.unit === "fahrenheit" ? "°F" : "°C";
+    const temperature = `${minus(Math.round(current.temperature_2m))} ${unit}`;
+    const el = $("weather-text");
+    el.textContent = `${place}${temperature}${condition ? ", " + condition : ""}`;
+    el.href =
+      cfg.url ||
+      `https://yandex.ru/pogoda/?lat=${cfg.latitude ?? ""}&lon=${cfg.longitude ?? ""}`;
     $("weather").hidden = false;
     $("weather").classList.add("is-visible");
   }
@@ -119,12 +130,36 @@
     if (parsed) hint.textContent = `→ ${parsed.bang.name}`;
   });
 
-  // Typing anywhere focuses the search field.
+  // Клавиатура: «/» — в поиск, 1–9 — открыть ссылку, Esc — очистить.
+  // Поле при новой вкладке уже в фокусе, поэтому «/» надо гасить явно,
+  // иначе он печатается в запрос. Ловим и по коду клавиши — на случай раскладки.
+  const hotkeyDigits = CONFIG.hotkeys?.digits !== false;
+
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key.length !== 1 || document.activeElement === input) return;
-    if (/^(input|textarea|select)$/i.test(document.activeElement?.tagName)) return;
-    input.focus();
+    const typing = /^(input|textarea|select)$/i.test(document.activeElement?.tagName || "");
+    const emptySearch = document.activeElement === input && input.value === "";
+    if ((e.key === "/" || e.code === "Slash") && (!typing || emptySearch)) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+      return;
+    }
+    if (e.key === "Escape") {
+      input.value = "";
+      hint.classList.remove("is-visible");
+      input.blur();
+      return;
+    }
+    if (hotkeyDigits && !typing && /^[1-9]$/.test(e.key)) {
+      const link = document.querySelectorAll(".group__list a")[Number(e.key) - 1];
+      if (link) {
+        e.preventDefault();
+        window.location.href = link.href;
+      }
+      return;
+    }
+    if (e.key.length === 1 && !typing) input.focus();
   });
 
   /* ---- Link groups ---- */
@@ -197,7 +232,8 @@
     groupsEl.appendChild(section);
   }
 
-  $("foot-note").textContent = "!bang anywhere in a query · enter to search";
+  $("foot-note").textContent =
+    "!bang в запросе · enter — искать · / — в поиск · 1–9 — ссылка";
 
   /* ---- Staggered entrance ---- */
 
@@ -216,9 +252,31 @@
 
   let shaderMount = null;
 
-  function shaderFrontColor() {
+  // Скорость «шевеления» фона. По умолчанию 0 при системном «уменьшении
+  // движения»; CONFIG.backdrop.motion = "always" включает движение всем,
+  // а ?speed=0.4 в адресе — быстрый предпросмотр без правки конфига.
+  function backdropSpeed() {
+    const cfg = CONFIG.backdrop || {};
+    const base = Number(cfg.speed ?? 0.12);
+    const params = new URLSearchParams(window.location.search);
+    const override = params.get("speed");
+    const motion = params.get("motion") || cfg.motion || "auto";
+    if (motion === "off") return 0;
+    if (override !== null) return Math.max(0, Number(override) || 0);
+    if (motion === "always") return base;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return reduce ? 0 : base;
+  }
+
+  function backdropShaderName() {
+    const cfg = CONFIG.backdrop || {};
+    return cfg.shader || "neuro";
+  }
+
+  function currentShaderDef(P) {
+    const B = window.STARTPAGE_BACKDROP;
     const dark = document.documentElement.dataset.theme === "dark";
-    return dark ? "#e8eae566" : "#17181666";
+    return B.shaderDef(P, backdropShaderName(), dark);
   }
 
   function mountShader() {
@@ -229,31 +287,41 @@
       return;
     }
     try {
-      const speed = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? 0
-        : 0.12;
-      shaderMount = new P.ShaderMount(
-        el,
-        P.ditheringFragmentShader,
-        {
-          u_colorBack: P.getShaderColorFromString("#00000000"),
-          u_colorFront: P.getShaderColorFromString(shaderFrontColor()),
-          u_shape: P.DitheringShapes.simplex,
-          u_type: P.DitheringTypes["4x4"],
-          u_pxSize: 2,
-          u_fit: P.ShaderFitOptions.cover,
-          u_scale: 1,
-          u_rotation: 0,
-          u_offsetX: 0,
-          u_offsetY: 0,
-          u_originX: 0.5,
-          u_originY: 0.5,
-          u_worldWidth: 0,
-          u_worldHeight: 0,
-        },
-        undefined,
-        speed
-      );
+      const speed = backdropSpeed();
+      const def = currentShaderDef(P);
+      if (!def) {
+        el.classList.add("backdrop--fallback");
+        return;
+      }
+      // Фон не требует 60fps: ограничиваем цикл анимации до ~15fps.
+      const nativeRaf = window.requestAnimationFrame.bind(window);
+      let lastFrame = 0;
+      const frameInterval = 1000 / 15;
+      window.requestAnimationFrame = (cb) =>
+        nativeRaf((t) => {
+          if (t - lastFrame < frameInterval) {
+            window.requestAnimationFrame(cb);
+            return;
+          }
+          lastFrame = t;
+          cb(t);
+        });
+
+      shaderMount = new P.ShaderMount(el, def.fragment, def.uniforms, undefined, speed);
+      el.paperShaderMount = shaderMount;
+      // Фон — мягкая подложка: ограничиваем число пикселей (экономит GPU на retina)
+      // и ставим анимацию на паузу, когда вкладка скрыта.
+      if (typeof shaderMount.setMaxPixelCount === "function") {
+        shaderMount.setMaxPixelCount(600_000);
+      }
+      const syncShaderSpeed = () => {
+        if (!shaderMount) return;
+        const paused = document.hidden || !document.hasFocus();
+        shaderMount.setSpeed(paused ? 0 : backdropSpeed());
+      };
+      document.addEventListener("visibilitychange", syncShaderSpeed);
+      window.addEventListener("blur", syncShaderSpeed);
+      window.addEventListener("focus", syncShaderSpeed);
     } catch {
       el.classList.add("backdrop--fallback");
     }
@@ -263,30 +331,64 @@
 
   /* ---- Theme ---- */
 
-  function applyTheme(theme) {
+  // Три состояния: auto (следуем за системой), light, dark. Клик по кнопке
+  // перебирает их по кругу, поэтому «как в системе» всегда можно вернуть.
+  const THEME_MODES = ["auto", "light", "dark"];
+  const THEME_LABELS = {
+    auto: "Тема: как в системе (клик — светлая)",
+    light: "Тема: светлая (клик — тёмная)",
+    dark: "Тема: тёмная (клик — как в системе)",
+  };
+  const systemTheme = () =>
+    window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const themeMode = () => {
+    const mode = document.documentElement.dataset.themeMode;
+    return THEME_MODES.includes(mode) ? mode : "auto";
+  };
+
+  function applyTheme(mode) {
+    const theme = mode === "auto" ? systemTheme() : mode;
     document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.themeMode = mode;
+    const toggle = $("theme-toggle");
+    toggle.title = THEME_LABELS[mode];
+    toggle.setAttribute("aria-label", THEME_LABELS[mode]);
     document
       .querySelector('meta[name="theme-color"]')
       .setAttribute("content", theme === "dark" ? "#101411" : "#f6f6f3");
     if (shaderMount && window.PaperShaders) {
-      shaderMount.setUniforms({
-        u_colorFront: window.PaperShaders.getShaderColorFromString(shaderFrontColor()),
-      });
+      const def = currentShaderDef(window.PaperShaders);
+      if (def) shaderMount.setUniforms(def.uniforms);
     }
   }
 
+  applyTheme(themeMode());
+
   $("theme-toggle").addEventListener("click", () => {
     const next =
-      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      THEME_MODES[(THEME_MODES.indexOf(themeMode()) + 1) % THEME_MODES.length];
     localStorage.setItem("startpage-theme", next);
     applyTheme(next);
   });
 
-  // Follow live system changes unless the user has chosen explicitly.
+  // Живая смена системной темы — только пока выбрано «как в системе».
   window
     .matchMedia("(prefers-color-scheme: dark)")
-    .addEventListener("change", (e) => {
-      if (localStorage.getItem("startpage-theme")) return;
-      applyTheme(e.matches ? "dark" : "light");
+    .addEventListener("change", () => {
+      if (themeMode() !== "auto") return;
+      applyTheme("auto");
     });
+
+  /* ---- Конфиг, пересохранённый в другой вкладке ---- */
+
+  // config.html после «Сохранить» ставит метку; увидев новую при возврате
+  // на вкладку, страница перечитывает js/config.js сама — без ⌘R.
+  const savedAtKey = "startpage-config-saved-at";
+  const savedAtLoaded = localStorage.getItem(savedAtKey);
+  const reloadIfConfigChanged = () => {
+    if (document.hidden) return;
+    if (localStorage.getItem(savedAtKey) !== savedAtLoaded) window.location.reload();
+  };
+  window.addEventListener("focus", reloadIfConfigChanged);
+  document.addEventListener("visibilitychange", reloadIfConfigChanged);
 })();

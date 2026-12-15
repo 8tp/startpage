@@ -3,9 +3,10 @@
   --ink-rgb: 23 24 22;
   --paper: rgb(var(--paper-rgb));
   --ink: rgb(var(--ink-rgb));
-  --ink-muted: rgb(var(--ink-rgb) / 59%);
-  --ink-soft: rgb(var(--ink-rgb) / 38%);
+  --ink-muted: rgb(var(--ink-rgb) / 72%);
+  --ink-soft: rgb(var(--ink-rgb) / 62%);
   --ink-faint: rgb(var(--ink-rgb) / 12%);
+  --ink-hover: var(--ink);
   --control-surface: #ffffff;
   --control-shadow:
     0 0 0 1px rgb(0 0 0 / 6%),
@@ -17,7 +18,7 @@
     0 10px 26px rgb(0 0 0 / 10%);
   --backdrop-opacity: 0.5;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 
@@ -47,8 +48,13 @@
 }
 
 [data-theme="dark"] {
+  /* Приглушённый ink: ~7.7:1 на фоне вместо 15.3:1 (см. Obsidian: Контраст тёмной темы). */
   --paper-rgb: 16 20 17;
-  --ink-rgb: 232 234 229;
+  --ink-rgb: 164 168 162;
+  --ink-muted: rgb(var(--ink-rgb) / 82%);
+  --ink-soft: rgb(var(--ink-rgb) / 78%);
+  --ink-faint: rgb(var(--ink-rgb) / 16%);
+  --ink-hover: #cfd3cd;
   --control-surface: #191e1a;
   --control-shadow:
     0 0 0 1px rgb(255 255 255 / 9%),
@@ -173,6 +179,25 @@ body {
   color: var(--ink-soft);
 }
 
+.context__weather-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.context__weather-link:hover,
+.context__weather-link:focus-visible {
+  color: var(--ink-hover);
+  text-decoration: underline;
+  text-decoration-color: var(--ink-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.context__weather-link:focus-visible {
+  outline: none;
+}
+
 #weather {
   opacity: 1;
   transition: opacity 0.6s var(--ease-out);
@@ -270,7 +295,7 @@ body {
   align-items: center;
   gap: 0.6rem;
   padding: 0.24rem 0;
-  color: var(--ink-muted);
+  color: rgb(var(--ink-rgb) / 86%);
   font-size: 0.9375rem;
   letter-spacing: -0.01em;
   line-height: 1.45;
@@ -315,7 +340,13 @@ body {
   height: 100%;
   object-fit: contain;
   opacity: 0;
+  /* Логотипы держим в градациях серого: страница «бумажная», цвет выбивается. */
+  filter: grayscale(1) contrast(0.9);
   transition: opacity var(--transition-fast), filter var(--transition-fast);
+}
+
+[data-theme="dark"] .link-logo {
+  filter: grayscale(1) contrast(0.9) invert(0.82);
 }
 
 .group__list a:hover .icon-stack[data-has-logo] .link-icon,
@@ -340,12 +371,12 @@ body {
 
 .group__list a:hover .link-logo--solo,
 .group__list a:focus-visible .link-logo--solo {
-  filter: none;
+  opacity: 1;
 }
 
 .group__list a:hover,
 .group__list a:focus-visible {
-  color: var(--ink);
+  color: var(--ink-hover);
   text-decoration: underline;
   text-decoration-color: var(--ink-faint);
   text-decoration-thickness: 1px;
@@ -384,10 +415,11 @@ body {
 .foot__configure:hover,
 .foot__configure:focus-visible {
   outline: none;
-  color: var(--ink);
+  color: var(--ink-hover);
 }
 
 .theme-toggle {
+  position: relative;
   display: grid;
   place-items: center;
   width: 2rem;
@@ -410,13 +442,26 @@ body {
 .theme-toggle:hover,
 .theme-toggle:focus-visible {
   outline: none;
-  color: var(--ink);
+  color: var(--ink-hover);
   background: var(--control-surface);
   box-shadow: var(--control-shadow);
 }
 
 .theme-toggle__icon--moon {
   display: none;
+}
+
+/* Тема следует за системной: точка в углу кнопки. */
+[data-theme-mode="auto"] .theme-toggle::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
 }
 
 [data-theme="dark"] .theme-toggle__icon--sun {

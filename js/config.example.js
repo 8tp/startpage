@@ -118,4 +118,11 @@ window.STARTPAGE_CONFIG = {
   clock: {
     hour12: true,
   },
+
+  // Фон: shader = neuro | dithering | perlin | simplex | warp | off
+  backdrop: {
+    shader: "neuro",
+    motion: "auto",
+    speed: 0.12,
+  },
 };

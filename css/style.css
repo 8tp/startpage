@@ -3,8 +3,8 @@
   --ink-rgb: 23 24 22;
   --paper: rgb(var(--paper-rgb));
   --ink: rgb(var(--ink-rgb));
-  --ink-muted: rgb(var(--ink-rgb) / 62%);
-  --ink-soft: rgb(var(--ink-rgb) / 54%);
+  --ink-muted: rgb(var(--ink-rgb) / 72%);
+  --ink-soft: rgb(var(--ink-rgb) / 62%);
   --ink-faint: rgb(var(--ink-rgb) / 12%);
   --ink-hover: var(--ink);
   --control-surface: #ffffff;

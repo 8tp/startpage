@@ -12,28 +12,19 @@
   try {
     const P = window.PaperShaders;
     const dark = document.documentElement.dataset.theme === "dark";
-    new P.ShaderMount(
-      $("backdrop"),
-      P.ditheringFragmentShader,
-      {
-        u_colorBack: P.getShaderColorFromString("#00000000"),
-        u_colorFront: P.getShaderColorFromString(dark ? "#e8eae566" : "#17181666"),
-        u_shape: P.DitheringShapes.simplex,
-        u_type: P.DitheringTypes["4x4"],
-        u_pxSize: 2,
-        u_fit: P.ShaderFitOptions.cover,
-        u_scale: 1,
-        u_rotation: 0,
-        u_offsetX: 0,
-        u_offsetY: 0,
-        u_originX: 0.5,
-        u_originY: 0.5,
-        u_worldWidth: 0,
-        u_worldHeight: 0,
-      },
-      undefined,
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.12
-    );
+    const name = state.backdrop?.shader || "neuro";
+    const def = window.STARTPAGE_BACKDROP.shaderDef(P, name, dark);
+    if (def) {
+      new P.ShaderMount(
+        $("backdrop"),
+        def.fragment,
+        def.uniforms,
+        undefined,
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.12
+      );
+    } else {
+      $("backdrop").classList.add("backdrop--fallback");
+    }
   } catch {
     $("backdrop").classList.add("backdrop--fallback");
   }
@@ -154,28 +145,43 @@
 
   const weatherDefaults = { latitude: 40.7128, longitude: -74.006, unit: "fahrenheit" };
   $("cfg-weather-on").checked = !!state.weather;
+  $("cfg-weather-name").value = state.weather?.name || "";
+  $("cfg-weather-url").value = state.weather?.url || "";
   $("cfg-lat").value = state.weather?.latitude ?? weatherDefaults.latitude;
   $("cfg-lon").value = state.weather?.longitude ?? weatherDefaults.longitude;
   $("cfg-unit").value = state.weather?.unit ?? weatherDefaults.unit;
 
   function syncWeather() {
     const on = $("cfg-weather-on").checked;
-    $("cfg-weather-fields").toggleAttribute("data-off", !on);
+    $("cfg-weather-fields").querySelectorAll(".cfg-fields__row").forEach((r) => r.toggleAttribute("data-off", !on));
     if (!on) {
       state.weather = null;
       return;
     }
+    const name = $("cfg-weather-name").value.trim();
+    const url = $("cfg-weather-url").value.trim();
     state.weather = {
+      ...(name ? { name } : {}),
+      ...(url ? { url } : {}),
       latitude: parseFloat($("cfg-lat").value) || 0,
       longitude: parseFloat($("cfg-lon").value) || 0,
       unit: $("cfg-unit").value,
       cacheMinutes: state.weather?.cacheMinutes ?? 15,
     };
   }
-  ["cfg-weather-on", "cfg-lat", "cfg-lon", "cfg-unit"].forEach((id) =>
+  ["cfg-weather-on", "cfg-weather-name", "cfg-weather-url", "cfg-lat", "cfg-lon", "cfg-unit"].forEach((id) =>
     $(id).addEventListener("change", syncWeather)
   );
-  $("cfg-weather-fields").toggleAttribute("data-off", !state.weather);
+  $("cfg-weather-fields").querySelectorAll(".cfg-fields__row").forEach((r) => r.toggleAttribute("data-off", !state.weather));
+
+  /* ---- Backdrop ---- */
+
+  state.backdrop = state.backdrop || {};
+  $("cfg-backdrop-shader").value = state.backdrop.shader || "neuro";
+  $("cfg-backdrop-shader").addEventListener("change", (e) => {
+    state.backdrop = state.backdrop || {};
+    state.backdrop.shader = e.target.value;
+  });
 
   /* ---- Groups ---- */
 
@@ -438,6 +444,8 @@
       const writable = await handle.createWritable();
       await writable.write(serialize());
       await writable.close();
+      // Метка для старт-страницы: при возврате на её вкладку она перечитает конфиг.
+      localStorage.setItem("startpage-config-saved-at", String(Date.now()));
       flash($("cfg-save"), "сохранено — ⌘R на вкладке");
     } catch (error) {
       if (error && error.name === "AbortError") return; // выбор файла отменили
@@ -471,6 +479,23 @@
 
   $("cfg-reset").addEventListener("click", () => {
     state = JSON.parse(JSON.stringify(window.STARTPAGE_CONFIG));
+
+    $("cfg-search-name").value = state.search?.name || "";
+    $("cfg-search-url").value = state.search?.url || "";
+    $("cfg-search-placeholder").value = state.search?.placeholder || "";
+
+    $("cfg-hour12").checked = !!state.clock?.hour12;
+    $("cfg-weather-on").checked = !!state.weather;
+    $("cfg-weather-name").value = state.weather?.name || "";
+    $("cfg-weather-url").value = state.weather?.url || "";
+    $("cfg-lat").value = state.weather?.latitude ?? 40.7128;
+    $("cfg-lon").value = state.weather?.longitude ?? -74.006;
+    $("cfg-unit").value = state.weather?.unit ?? "fahrenheit";
+    $("cfg-weather-fields").querySelectorAll(".cfg-fields__row").forEach((r) => r.toggleAttribute("data-off", !state.weather));
+
+    state.backdrop = state.backdrop || {};
+    $("cfg-backdrop-shader").value = state.backdrop.shader || "neuro";
+
     renderGroups();
     renderBangs();
     flash($("cfg-reset"), "reset ✓");

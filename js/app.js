@@ -47,14 +47,15 @@
 
   function renderWeather(current) {
     const condition = WEATHER_CODES[current.weather_code] || "";
-    const place = CONFIG.weather.name ? CONFIG.weather.name + " " : "";
-    const temperature = `${minus(Math.round(current.temperature_2m))} °C`;
+    const cfg = CONFIG.weather || {};
+    const place = cfg.name ? cfg.name + " " : "";
+    const unit = cfg.unit === "fahrenheit" ? "°F" : "°C";
+    const temperature = `${minus(Math.round(current.temperature_2m))} ${unit}`;
     const el = $("weather-text");
     el.textContent = `${place}${temperature}${condition ? ", " + condition : ""}`;
-    const cfg = CONFIG.weather;
     el.href =
-      cfg?.url ||
-      `https://yandex.ru/pogoda/?lat=${cfg?.latitude ?? ""}&lon=${cfg?.longitude ?? ""}`;
+      cfg.url ||
+      `https://yandex.ru/pogoda/?lat=${cfg.latitude ?? ""}&lon=${cfg.longitude ?? ""}`;
     $("weather").hidden = false;
     $("weather").classList.add("is-visible");
   }
@@ -267,9 +268,15 @@
     return reduce ? 0 : base;
   }
 
-  function shaderFrontColor() {
+  function backdropShaderName() {
+    const cfg = CONFIG.backdrop || {};
+    return cfg.shader || "neuro";
+  }
+
+  function currentShaderDef(P) {
+    const B = window.STARTPAGE_BACKDROP;
     const dark = document.documentElement.dataset.theme === "dark";
-    return dark ? "#e8eae566" : "#17181666";
+    return B.shaderDef(P, backdropShaderName(), dark);
   }
 
   function mountShader() {
@@ -281,28 +288,40 @@
     }
     try {
       const speed = backdropSpeed();
-      shaderMount = new P.ShaderMount(
-        el,
-        P.ditheringFragmentShader,
-        {
-          u_colorBack: P.getShaderColorFromString("#00000000"),
-          u_colorFront: P.getShaderColorFromString(shaderFrontColor()),
-          u_shape: P.DitheringShapes.simplex,
-          u_type: P.DitheringTypes["4x4"],
-          u_pxSize: 2,
-          u_fit: P.ShaderFitOptions.cover,
-          u_scale: 1,
-          u_rotation: 0,
-          u_offsetX: 0,
-          u_offsetY: 0,
-          u_originX: 0.5,
-          u_originY: 0.5,
-          u_worldWidth: 0,
-          u_worldHeight: 0,
-        },
-        undefined,
-        speed
-      );
+      const def = currentShaderDef(P);
+      if (!def) {
+        el.classList.add("backdrop--fallback");
+        return;
+      }
+      // Фон не требует 60fps: ограничиваем цикл анимации до ~15fps.
+      const nativeRaf = window.requestAnimationFrame.bind(window);
+      let lastFrame = 0;
+      const frameInterval = 1000 / 15;
+      window.requestAnimationFrame = (cb) =>
+        nativeRaf((t) => {
+          if (t - lastFrame < frameInterval) {
+            window.requestAnimationFrame(cb);
+            return;
+          }
+          lastFrame = t;
+          cb(t);
+        });
+
+      shaderMount = new P.ShaderMount(el, def.fragment, def.uniforms, undefined, speed);
+      el.paperShaderMount = shaderMount;
+      // Фон — мягкая подложка: ограничиваем число пикселей (экономит GPU на retina)
+      // и ставим анимацию на паузу, когда вкладка скрыта.
+      if (typeof shaderMount.setMaxPixelCount === "function") {
+        shaderMount.setMaxPixelCount(600_000);
+      }
+      const syncShaderSpeed = () => {
+        if (!shaderMount) return;
+        const paused = document.hidden || !document.hasFocus();
+        shaderMount.setSpeed(paused ? 0 : backdropSpeed());
+      };
+      document.addEventListener("visibilitychange", syncShaderSpeed);
+      window.addEventListener("blur", syncShaderSpeed);
+      window.addEventListener("focus", syncShaderSpeed);
     } catch {
       el.classList.add("backdrop--fallback");
     }
@@ -338,9 +357,8 @@
       .querySelector('meta[name="theme-color"]')
       .setAttribute("content", theme === "dark" ? "#101411" : "#f6f6f3");
     if (shaderMount && window.PaperShaders) {
-      shaderMount.setUniforms({
-        u_colorFront: window.PaperShaders.getShaderColorFromString(shaderFrontColor()),
-      });
+      const def = currentShaderDef(window.PaperShaders);
+      if (def) shaderMount.setUniforms(def.uniforms);
     }
   }
 

@@ -82,36 +82,58 @@
             <input type="checkbox" id="cfg-weather-on" />
             <span>Weather</span>
           </label>
-          <div class="cfg-fields__row" id="cfg-weather-fields">
-            <label>Latitude
-              <input type="number" step="0.0001" id="cfg-lat" />
-            </label>
-            <label>Longitude
-              <input type="number" step="0.0001" id="cfg-lon" />
-            </label>
-            <label>Unit
-              <select id="cfg-unit">
-                <option value="fahrenheit">°F</option>
-                <option value="celsius">°C</option>
-              </select>
-            </label>
+          <div id="cfg-weather-fields">
+            <div class="cfg-fields__row">
+              <label>Город
+                <input type="text" id="cfg-weather-name" spellcheck="false" placeholder="Москва" />
+              </label>
+              <label>Широта
+                <input type="number" step="0.0001" id="cfg-lat" />
+              </label>
+              <label>Долгота
+                <input type="number" step="0.0001" id="cfg-lon" />
+              </label>
+              <label>Единицы
+                <select id="cfg-unit">
+                  <option value="celsius">°C</option>
+                  <option value="fahrenheit">°F</option>
+                </select>
+              </label>
+            </div>
+            <div class="cfg-fields__row">
+              <label style="flex: 1; grid-column: 1 / -1; width: 100%">Ссылка на погоду
+                <input type="text" id="cfg-weather-url" spellcheck="false" placeholder="https://..." style="width: 100%" />
+              </label>
+            </div>
           </div>
+
+          <label>Фон
+            <select id="cfg-backdrop-shader">
+              <option value="neuro">Фрактал (neuro)</option>
+              <option value="dithering">Точки (dithering)</option>
+              <option value="perlin">Шум Перлина</option>
+              <option value="simplex">Симплекс-шум</option>
+              <option value="warp">Потоки (warp)</option>
+              <option value="off">Без фона</option>
+            </select>
+          </label>
         </div>
       </section>
     </main>
 
     <footer class="config-dock" id="config-dock">
-      <button type="button" class="config-primary" id="cfg-save" title="Пишет в /Users/maxim/git/startpage/js/config.js: файл выбирается один раз, дальше без диалога">Сохранить</button>
-      <button type="button" class="config-quiet" id="cfg-download" title="Скачать config.js в Загрузки — страница читает файл из js/config.js">export</button>
+      <button type="button" class="config-primary" id="cfg-save" title="Записывает js/config.js (файл выбирается один раз, дальше без диалога)">Сохранить</button>
+      <button type="button" class="config-quiet" id="cfg-download" title="Скачать config.js — страница читает файл из js/config.js">export</button>
       <button type="button" class="config-quiet" id="cfg-copy">copy</button>
       <button type="button" class="config-quiet" id="cfg-reset">reset</button>
-      <span class="config-dock__hint">страница читает <code>/Users/maxim/git/startpage/js/config.js</code></span>
+      <span class="config-dock__hint">страница читает <code>js/config.js</code></span>
     </footer>
 
     <script src="vendor/paper-shaders.js"></script>
     <script src="assets/icons.js"></script>
     <script src="js/config.example.js"></script>
     <script src="js/config.js"></script>
+    <script src="js/backdrop.js"></script>
     <script src="js/configurator.js"></script>
   </body>
 </html>

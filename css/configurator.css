@@ -282,6 +282,7 @@
 }
 
 .cfg-row:hover .cfg-remove,
+.cfg-row--bang:hover .cfg-remove,
 .cfg-group__head:hover .cfg-remove,
 .cfg-remove:focus-visible {
   opacity: 1;

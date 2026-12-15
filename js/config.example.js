@@ -107,6 +107,8 @@ window.STARTPAGE_CONFIG = {
   // Coordinates for the Open-Meteo weather widget (no API key needed).
   // Set to null to hide the widget. Default: New York City.
   weather: {
+    name: "New York",
+    url: "https://forecast7.com/en/40d71n74d01/new-york/",
     latitude: 40.7128,
     longitude: -74.006,
     unit: "fahrenheit", // or "celsius"

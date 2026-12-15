@@ -3,9 +3,10 @@
   --ink-rgb: 23 24 22;
   --paper: rgb(var(--paper-rgb));
   --ink: rgb(var(--ink-rgb));
-  --ink-muted: rgb(var(--ink-rgb) / 59%);
-  --ink-soft: rgb(var(--ink-rgb) / 38%);
+  --ink-muted: rgb(var(--ink-rgb) / 62%);
+  --ink-soft: rgb(var(--ink-rgb) / 54%);
   --ink-faint: rgb(var(--ink-rgb) / 12%);
+  --ink-hover: var(--ink);
   --control-surface: #ffffff;
   --control-shadow:
     0 0 0 1px rgb(0 0 0 / 6%),
@@ -17,7 +18,7 @@
     0 10px 26px rgb(0 0 0 / 10%);
   --backdrop-opacity: 0.5;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 
@@ -47,8 +48,13 @@
 }
 
 [data-theme="dark"] {
+  /* Приглушённый ink: ~7.7:1 на фоне вместо 15.3:1 (см. Obsidian: Контраст тёмной темы). */
   --paper-rgb: 16 20 17;
-  --ink-rgb: 232 234 229;
+  --ink-rgb: 164 168 162;
+  --ink-muted: rgb(var(--ink-rgb) / 82%);
+  --ink-soft: rgb(var(--ink-rgb) / 78%);
+  --ink-faint: rgb(var(--ink-rgb) / 16%);
+  --ink-hover: #cfd3cd;
   --control-surface: #191e1a;
   --control-shadow:
     0 0 0 1px rgb(255 255 255 / 9%),
@@ -270,7 +276,7 @@ body {
   align-items: center;
   gap: 0.6rem;
   padding: 0.24rem 0;
-  color: var(--ink-muted);
+  color: rgb(var(--ink-rgb) / 86%);
   font-size: 0.9375rem;
   letter-spacing: -0.01em;
   line-height: 1.45;
@@ -351,7 +357,7 @@ body {
 
 .group__list a:hover,
 .group__list a:focus-visible {
-  color: var(--ink);
+  color: var(--ink-hover);
   text-decoration: underline;
   text-decoration-color: var(--ink-faint);
   text-decoration-thickness: 1px;
@@ -390,7 +396,7 @@ body {
 .foot__configure:hover,
 .foot__configure:focus-visible {
   outline: none;
-  color: var(--ink);
+  color: var(--ink-hover);
 }
 
 .theme-toggle {
@@ -417,7 +423,7 @@ body {
 .theme-toggle:hover,
 .theme-toggle:focus-visible {
   outline: none;
-  color: var(--ink);
+  color: var(--ink-hover);
   background: var(--control-surface);
   box-shadow: var(--control-shadow);
 }
